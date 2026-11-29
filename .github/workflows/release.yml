@@ -1,0 +1,54 @@
+name: Release
+
+# Pushing a tag <folder>-v<version> (for example requirements-v0.1.0) publishes a GitHub Release of
+# plugins/<folder> with plugin.zip and registry-entry.json, ready to add to modelith/plugin-registry.
+on:
+  push:
+    tags: ["*-v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+      - name: Find the plugin folder
+        id: plugin
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          folder=$(node --input-type=module -e 'import { folderOfTag } from "./tools/lib.mjs"; console.log(folderOfTag(process.argv[1]) ?? "")' "$TAG")
+          if [ -z "$folder" ] || [ ! -f "plugins/$folder/modelith-plugin.json" ]; then
+            echo "::error::The tag \"$TAG\" does not name a plugin folder (expected <folder>-v<version>, with plugins/<folder>/modelith-plugin.json)."
+            exit 1
+          fi
+          echo "dir=plugins/$folder" >> "$GITHUB_OUTPUT"
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Package
+        env:
+          DIR: ${{ steps.plugin.outputs.dir }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          node tools/package.mjs "$DIR" dist --tag "$TAG" --repository "$GITHUB_REPOSITORY"
+          unzip -t dist/plugin.zip
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          prerelease=()
+          if [[ "${TAG#*-v}" == *-* ]]; then prerelease=(--prerelease); fi
+          gh release create "$TAG" dist/plugin.zip dist/registry-entry.json \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" "${prerelease[@]}" \
+            --notes "Add registry-entry.json to https://github.com/modelith/plugin-registry as plugins/<id>.json, or add its versions item to the existing file."

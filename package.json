@@ -1,0 +1,13 @@
+{
+  "name": "modelith-plugins",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "validate": "node tools/validate-all.mjs",
+    "test": "npm run validate && node --test \"tools/**/*.test.mjs\" \"plugins/*/test/**/*.test.mjs\""
+  },
+  "devDependencies": {
+    "modelith-cli": "0.3.0-alpha.3",
+    "modelith-plugin-sdk": "0.2.0"
+  }
+}

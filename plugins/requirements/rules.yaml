@@ -1,0 +1,41 @@
+# 要求のトレーサビリティのチェックルール。書き方は
+# https://github.com/modelith/modelith/blob/dev/docs/reference/check-rules.md
+#
+# 定義（requirement def・verification def・concern def）だけに当てる。
+# ルールは型をたどれないので、使用（`requirement r : R;`）に当てると、型の側で満たしていても知らせてしまうため。
+rules:
+  # 要求は、満たす要素を持つか、下位の要求に展開する（上位の要求は、展開した下位の要求を通して満たす）。
+  - id: requirement-satisfied
+    severity: warning
+    message: "要求「{name}」を満たす要素も、展開した下位の要求もありません"
+    match:
+      kind: requirement def
+    require:
+      incoming: [satisfy, derivation]
+
+  # 要求は、それを確かめる検証を持つか、下位の要求に展開する。
+  - id: requirement-verified
+    severity: information
+    message: "要求「{name}」を確かめる検証も、展開した下位の要求もありません"
+    match:
+      kind: requirement def
+    require:
+      incoming: [verify, derivation]
+
+  # 検証は、確かめる要求を持つ。
+  - id: verification-has-requirement
+    severity: warning
+    message: "検証「{name}」が確かめる要求がありません"
+    match:
+      kind: verification def
+    require:
+      outgoing: verify
+
+  # 関心事は、それを扱う要素（要求など）を持つ。
+  - id: concern-framed
+    severity: information
+    message: "関心事「{name}」を扱う要素がありません"
+    match:
+      kind: concern def
+    require:
+      incoming: frame
