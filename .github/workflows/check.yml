@@ -1,0 +1,36 @@
+name: Check
+
+# Validates and tests every plugin under plugins/, and packages each one.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          check-latest: true
+      # Install exactly the lockfile, without running install scripts
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - name: Package each plugin
+        run: |
+          for dir in plugins/*/; do
+            dir=${dir%/}
+            node tools/package.mjs "$dir" "dist/$dir"
+            unzip -t "dist/$dir/plugin.zip"
+          done

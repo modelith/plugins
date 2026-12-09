@@ -1,0 +1,11 @@
+{
+  "id": "org.modelith-studio.requirements",
+  "name": "要求のトレーサビリティ",
+  "description": "要求が満たされ、検証されているか、検証と関心事が何かに結び付いているかをチェックする",
+  "version": "0.1.0",
+  "apiVersion": "0",
+  "runtime": "rules",
+  "author": "Modelith",
+  "license": "MIT",
+  "contributes": { "rules": ["rules.yaml"] }
+}
