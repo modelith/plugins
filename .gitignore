@@ -147,3 +147,6 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Bundled TypeScript plugins (npm run build)
+plugins/*/main.js
