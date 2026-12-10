@@ -1,0 +1,15 @@
+{
+  "id": "org.modelith-studio.fmea",
+  "name": "FMEA",
+  "description": "モデルに書いた故障モードを FMEA の表（CSV）に書き出し、評点の書き漏れと範囲外の値を知らせる",
+  "version": "0.1.0",
+  "apiVersion": "0",
+  "runtime": "browser",
+  "author": "Modelith",
+  "license": "MIT",
+  "main": "main.js",
+  "permissions": ["model:read"],
+  "contributes": {
+    "exporters": [{ "id": "fmea-csv", "label": "FMEA の表（CSV）", "extension": ".csv" }]
+  }
+}
