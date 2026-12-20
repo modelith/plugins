@@ -9,7 +9,7 @@
     "test": "npm run build && npm run typecheck && npm run validate && node --test \"tools/**/*.test.mjs\" \"plugins/*/src/**/*.test.ts\" \"plugins/*/test/**/*.test.mjs\""
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "esbuild": "^0.28.2",
     "modelith-cli": "0.3.0-alpha.3",
     "modelith-plugin-sdk": "0.2.0",
