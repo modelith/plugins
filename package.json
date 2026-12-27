@@ -13,6 +13,6 @@
     "esbuild": "^0.28.2",
     "modelith-cli": "0.3.0-alpha.3",
     "modelith-plugin-sdk": "0.2.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   }
 }
